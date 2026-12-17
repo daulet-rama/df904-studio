@@ -1,3 +1,4 @@
+import { geometryLoader } from './geometryLoader.js'
 import { supports } from './supports.js'
 import { ultra, baseForImages, spreadAll } from './ultra'
 import { separate } from './separate'
@@ -190,9 +191,7 @@ export async function viewer(view, onSelect, onStop, onProgress) {
   renderer.toneMappingExposure = soft ? 0.79 : 0.94
 
   const [{ scene: model }, map] = await Promise.all([
-    new GLTFLoader()
-      .setMeshoptDecoder(MeshoptDecoder)
-      .loadAsync('./df904.glb', (e) => onProgress(e.loaded / (e.total || 18100000))),
+    geometryLoader(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), onProgress),
     new T.TextureLoader().loadAsync(baseForImages + 'ground.png'),
     lighting(scene, renderer),
   ])

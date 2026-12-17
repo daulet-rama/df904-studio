@@ -103,6 +103,26 @@ let scene,
   history = [],
   failed = false
 const app = $('#app')
+const preview = document.createElement('img')
+preview.className = 'loading-preview'
+preview.alt = ''
+const previews = [
+  'hitch',
+  'motor',
+  'front',
+  'rear',
+  'hood',
+  'gearbox',
+  'cab',
+  'radiator',
+  'pump',
+  'compressor',
+  'loom',
+  'cooler',
+  'topPin',
+]
+preview.src = previews.includes(state.detail) ? './stills/' + state.detail + '.webp' : './preview.webp'
+$('#viewport').append(preview)
 app.insertAdjacentHTML(
   'beforeend',
   `
@@ -617,7 +637,10 @@ viewer(
   .then((v) => {
     scene = v
     refresh(true)
-    requestAnimationFrame(() => $('#loader').remove())
+    requestAnimationFrame(() => {
+      preview.remove()
+      $('#loader').remove()
+    })
   })
   .catch((e) => {
     console.error(e)

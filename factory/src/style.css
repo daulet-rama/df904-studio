@@ -1934,3 +1934,30 @@ dialog.shots {
     max-width: 104px;
   }
 }
+.loading-preview {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  max-width: 90%;
+  max-height: 78%;
+  pointer-events: none;
+  object-fit: contain;
+  opacity: 0.62;
+  mix-blend-mode: multiply;
+  mask-image: radial-gradient(ellipse closest-side, #000 70%, transparent 125%);
+}
+#app:not(.failed) #loader {
+  top: 77%;
+  pointer-events: none;
+}
+@media (max-width: 760px) {
+  #app:not(.failed) #loader {
+    top: 73%;
+  }
+  .isolated .loading-preview {
+    bottom: 20%;
+  }
+  .isolated:not(.failed) #loader {
+    top: 50% !important;
+  }
+}
