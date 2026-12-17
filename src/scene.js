@@ -1,3 +1,6 @@
+import { separate } from './separate'
+import { metalOcclusion, installFilm } from './film'
+import { productShadows } from './productShadows'
 import { snapshot } from './snapshot'
 import { comparison } from './compare'
 import * as T from 'three'
@@ -7,6 +10,7 @@ import { HDRLoader } from 'three/addons/loaders/HDRLoader.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { finishMaterial } from './studio'
 import { parts } from './catalog'
+const soft = import.meta.env.MODE === 'soft'
 const V = (...v) => new T.Vector3(...v),
   clamp = T.MathUtils.clamp,
   lerp = T.MathUtils.lerp
@@ -56,34 +60,6 @@ function explosion(name) {
     }[name] || [0, 0, 0]),
   )
 }
-function separate(id, name) {
-  if (id === 'front' || id === 'rear') {
-    return V(0, 0, [-0.62, 0.06, 0.52, 0.86][parts[id].nodes.indexOf(name)] * (id === 'front' ? 0.754 : 1))
-  }
-  if (id === 'ballast')
-    return name === 'pin' ? V(-0.51, 0, 0.58) : V(0, 0, (Number(name.slice(6)) - 4.5) * 0.112)
-  if (id === 'cab')
-    return V(
-      ...({ roof: [0, 0.53, 0], seat: [0.11, 0.31, 1.26], steering: [-0.67, 0, 0.89] }[name] || [0, 0, 0]),
-    )
-  if (id === 'radiator')
-    return V(
-      ...({ cooler: [-0.34, 0, 0], hose: [0.132, 0.106, -0.18], cap: [0, 0.174, 0.069] }[name] || [
-        0, 0, 0,
-      ]),
-    )
-  return V(
-    ...({
-      radiator: [-0.58, 0, 0],
-      cap: [-0.68, 0.219, -0.167],
-      cooler: [-0.95, 0, 0],
-      hose: [-0.138, 0.232, -0.05],
-      fan: [-0.258, 0, 0],
-      alternator: [-0.125, 0, 0.409],
-      filter: [0, 0, 0.408],
-    }[name] || [0, 0, 0]),
-  )
-}
 const floorMesh = (map, w, h) => {
   const obj = new T.Mesh(
     new T.PlaneGeometry(w, h),
@@ -118,7 +94,7 @@ function ground(scene, texture) {
   floor.renderOrder = -1
   scene.add(floor)
   return (nodes, fade, spread) => {
-    floor.material.opacity = fade * 0.719 * (1 - spread * 0.74)
+    floor.material.opacity = fade * (soft ? 0.65 : 0.719) * (1 - spread * 0.74)
     for (const [key, obj] of Object.entries(contact)) {
       obj.material.opacity = fade * 0.975
       obj.position.copy(obj.userData.origin).add(nodes[key].position)
@@ -128,10 +104,10 @@ function ground(scene, texture) {
 async function lighting(scene, renderer) {
   const pm = new T.PMREMGenerator(renderer)
   try {
-    const hdr = await new HDRLoader().loadAsync('./studio.hdr')
+    const hdr = await new HDRLoader().loadAsync(soft ? './softboxes.hdr' : './studio.hdr')
     scene.environment = pm.fromEquirectangular(hdr).texture
-    scene.environmentIntensity = 1.12
-    scene.environmentRotation.y = 2.08
+    scene.environmentIntensity = soft ? 0.94 : 1.12
+    scene.environmentRotation.y = soft ? 0 : 2.08
     hdr.dispose()
   } catch {
     const env = new RoomEnvironment()
@@ -140,7 +116,7 @@ async function lighting(scene, renderer) {
     env.dispose()
   }
   pm.dispose()
-  const sun = new T.DirectionalLight(0xfff8f5, 2.34)
+  const sun = new T.DirectionalLight(0xfff8f5, soft ? 0.68 : 2.34)
   sun.position.set(-3.1, 6.2, -4.2)
   sun.castShadow = true
   Object.assign(sun.shadow.camera, { left: -3.12, right: 3.12, bottom: -2.9, top: 3.7, near: 0.3, far: 17 })
@@ -149,9 +125,9 @@ async function lighting(scene, renderer) {
   sun.shadow.bias = -0.00024
   sun.shadow.normalBias = 0.0036
   sun.shadow.radius = 2.2
-  const fill = new T.DirectionalLight(0xe2efff, 1.78)
+  const fill = new T.DirectionalLight(0xe2efff, soft ? 0.35 : 1.78)
   fill.position.set(1.8, 4.6, 2.41)
-  scene.add(sun, fill, new T.HemisphereLight(0xf6faff, 0xc4c8d1, 0.706))
+  scene.add(sun, fill, new T.HemisphereLight(0xf6faff, 0xc4c8d1, soft ? 0.12 : 0.706))
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFSoftShadowMap
   renderer.shadowMap.autoUpdate = false
@@ -172,8 +148,9 @@ export async function viewer(view, onSelect, onStop, onProgress) {
   view.prepend(canvas)
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(24, 1, 0.01, 90)
-  renderer.toneMapping = T.NeutralToneMapping
-  renderer.toneMappingExposure = 0.94
+  if (soft) installFilm()
+  renderer.toneMapping = soft ? T.CustomToneMapping : T.NeutralToneMapping
+  renderer.toneMappingExposure = soft ? 0.79 : 0.94
 
   const [{ scene: model }, map] = await Promise.all([
     new GLTFLoader()
@@ -182,6 +159,7 @@ export async function viewer(view, onSelect, onStop, onProgress) {
     new T.TextureLoader().loadAsync('./ground.png'),
     lighting(scene, renderer),
   ])
+  const updateShadow = soft ? productShadows(scene, request) : null
   const compare = comparison(renderer, camera, scene, request)
   const updateFloor = ground(scene, map),
     nodes = {},
@@ -199,6 +177,7 @@ export async function viewer(view, onSelect, onStop, onProgress) {
       o.castShadow = o.material.name !== 'window'
       o.receiveShadow = true
       o.material = finishMaterial(o.material, id)
+      if (soft) o.material = metalOcclusion(o.material)
       if (o.material.name === 'glass') {
         o.material.side = T.FrontSide
         o.material.depthWrite = false
@@ -296,6 +275,22 @@ export async function viewer(view, onSelect, onStop, onProgress) {
       center = b.getCenter(V())
       a = p.angle
       e = detail === 'cap' || detail === 'filter' ? 0.49 : 0.27
+      if (soft) {
+        a =
+          {
+            motor: -0.56,
+            alternator: -0.92,
+            filter: -0.43,
+            front: -0.73,
+            rear: -0.66,
+            fan: -1.18,
+            hood: -0.78,
+          }[detail] ?? p.angle
+        e =
+          { motor: 0.32, alternator: 0.35, cap: 0.54, filter: 0.4, front: 0.21, rear: 0.23, hood: 0.31 }[
+            detail
+          ] ?? 0.27
+      }
       if (split && ['front', 'rear'].includes(detail)) a = -1.018
       if (split && detail === 'radiator') a = -0.914
       const projected = size.x * Math.abs(Math.cos(a)) + size.z * Math.abs(Math.sin(a))
@@ -303,6 +298,15 @@ export async function viewer(view, onSelect, onStop, onProgress) {
       height = Math.max(size.y + extent * 0.154, projected * 0.735) * 1.58
       width = Math.max(projected + extent * 0.15, size.y * 0.86) * (portrait ? 1.154 : 1.89)
       if (detail === 'motor' && split) width *= 0.93
+      if (
+        soft &&
+        !portrait &&
+        !split &&
+        ['motor', 'alternator', 'filter', 'radiator', 'cap'].includes(detail)
+      ) {
+        width *= 0.88
+        height *= 0.916
+      }
       x = portrait ? 0 : clamp(202 / w, 0.128, 0.208)
       y = portrait ? -0.117 : 0.003
       if (portrait) height *= 1.78
@@ -490,7 +494,11 @@ export async function viewer(view, onSelect, onStop, onProgress) {
     camera.near = Math.min(0.04, r * 0.017)
     camera.setViewOffset(w, h, -w * dx * (1 - studioMix), -h * dy * (1 - studioMix), w, h)
     camera.lookAt(target)
-    updateFloor(nodes, fade, spread)
+    if (soft) {
+      renderer.toneMappingExposure = 0.844 - 0.201 * fade
+      updateFloor(nodes, fade, spread)
+      updateShadow(detail, split, tween ? progress((t - tween.time) / tween.length, 0.79, 1) : 1, el)
+    }
     compare.draw(w, h)
     positionTags()
     if (

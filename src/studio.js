@@ -31,6 +31,7 @@ function grain(m, cut, amp, tone) {
       )
   }
 }
+const soft = import.meta.env.MODE === 'soft'
 export function finishMaterial(m, id) {
   const name = m.name
   if (m.map) m.map.anisotropy = 8
@@ -43,7 +44,7 @@ export function finishMaterial(m, id) {
     const coat = new T.MeshPhysicalMaterial()
     T.MeshStandardMaterial.prototype.copy.call(coat, m)
     coat.name = m.name
-    coat.clearcoat = 0.38
+    coat.clearcoat = soft ? 0.27 : 0.38
     coat.clearcoatRoughness = 0.214
     coat.metalness = 0.28
     coat.normalScale.setScalar(0.35)
@@ -54,7 +55,7 @@ export function finishMaterial(m, id) {
      #include <roughnessmap_fragment>
      float bluePanel = smoothstep(.013,.089,diffuseColor.b-diffuseColor.r);
      roughnessFactor=clamp(roughnessFactor+.052,.24,.724);
-     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.22,1.085,.98),bluePanel);
+     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(${soft ? '1.10,.943,.87' : '1.22,1.085,.98'}),bluePanel);
     `,
       )
     }
@@ -82,20 +83,22 @@ export function finishMaterial(m, id) {
       )
     }
   } else if (name === 'tread' || name === 'rubber' || name === 'sidewall') {
-    m.color.multiplyScalar(name === 'tread' ? 1.586 : 1.64)
+    m.color.multiplyScalar(soft ? (name === 'tread' ? 0.93 : 0.943) : name === 'tread' ? 1.586 : 1.64)
     m.roughness = name === 'tread' ? 0.649 : 0.57
     m.metalness = 0.012
-    grain(m, 790, 0.095, 0.177)
+    soft ? grain(m, 1050, 0.065, 0.091) : grain(m, 790, 0.095, 0.177)
   } else if (name === 'ivory') {
     m.color.set(0xe5e5de)
     m.roughness = 0.336
     m.metalness = 0.329
   } else if (name === 'motor' || name === 'alloy') {
     if (name === 'motor') m.color.set(0x505969)
-    grain(m, 1145, 0.122, 0.137)
-  } else if (name === 'leather' || name === 'belt' || name === 'black') grain(m, 1190, 0.118, 0.121)
+    if (soft && name === 'alloy') m.color.set(0xbcbfbe)
+    soft ? grain(m, 1590, 0.045, 0.047) : grain(m, 1145, 0.122, 0.137)
+  } else if (name === 'leather' || name === 'belt' || name === 'black')
+    soft ? grain(m, 1350, 0.055, 0.053) : grain(m, 1190, 0.118, 0.121)
   else if (['silver', 'metal', 'steel', 'iron', 'brass', 'copper'].includes(name) && id !== 'exhaust') {
-    grain(m, 2350, 0.047, 0.069)
+    soft ? grain(m, 3160, 0.024, 0.033) : grain(m, 2350, 0.047, 0.069)
   } else if (id === 'exhaust' && name === 'steel') finishBase(m, id)
   else if (name === 'frame') {
     m.normalScale.setScalar(0.58)

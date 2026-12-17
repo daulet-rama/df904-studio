@@ -81,3 +81,17 @@ npm run build
 ```
 
 Для отдельных кадров можно задать переменную окружения `SUBJECT` со списком имён через пробел, например `SUBJECT="front rear"`.
+
+## Интерактивный просмотр со студийным светом
+
+[Открыть трактор](https://daulet-rama.github.io/df904-studio/soft.html) · [Двигатель](https://daulet-rama.github.io/df904-studio/soft.html?part=motor) · [Генератор](https://daulet-rama.github.io/df904-studio/soft.html?part=alternator)
+
+Страница soft.html использует исходную геометрию и элементы управления Studio. Сцена освещена картой окружения из Blender. В ней сохранены студийные источники света и отражённый от пола свет. Для отдельных узлов и разнесённых деталей заранее рассчитаны мягкие тени. Браузер при вращении рассчитывает блики и освещение материалов. Это приближение к Cycles.
+
+Для прямых ссылок параметр part принимает ключ узла из src/catalog.js. Параметр split=1 раскрывает разборку, marks=0 скрывает метки. Скрипт npm run build собирает обе страницы. Для пересчёта карт после полной пересборки геометрии запустите
+
+```sh
+blender --background DF904-Studio.blend --python model/probe.py
+python3 model/contacts.py
+npm run build
+```

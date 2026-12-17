@@ -84,6 +84,15 @@ const state = {
   fan: false,
   compare: false,
 }
+if (import.meta.env.MODE === 'soft') {
+  const params = new URLSearchParams(location.search)
+  const key = params.get('part')
+  if (features.includes(key)) {
+    state.detail = key
+    state.split = parts[key].split && params.get('split') === '1'
+    state.marks = params.get('marks') !== '0'
+  }
+}
 let scene,
   history = [],
   failed = false
@@ -94,7 +103,7 @@ app.insertAdjacentHTML(
  <div id="hotspots"></div>
  <div id="comparison" hidden>
    <div class="divider"></div>
-   <div class="compare-labels"><span>V2 · Meshy</span><span>V3 · Studio</span></div>
+   <div class="compare-labels"><span>V2 · Meshy</span><span>${import.meta.env.MODE === 'soft' ? 'Студийный свет' : 'V3 · Studio'}</span></div>
    <div class="knob">${icon('chevrons-left-right')}</div>
    <input id="wipe" type="range" aria-label="Граница между первой и второй версиями" min="0" max="1000" value="550">
  </div>
