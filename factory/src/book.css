@@ -1,0 +1,395 @@
+dialog.bookPanel {
+  inset: 0;
+  margin: auto;
+  width: min(1280px, 96vw);
+  height: min(890px, 94dvh);
+  border-radius: 24px;
+  background: #f5f6f8;
+}
+.bookPanel .body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 24px 17px;
+  gap: 14px;
+}
+.bookPanel .head {
+  padding: 20px 24px 15px;
+}
+.bookTools {
+  display: flex;
+  gap: 12px;
+}
+.bookTools input,
+.bookTools select {
+  padding: 12px 16px;
+  border: 1px solid #dce0e6;
+  border-radius: 13px;
+  background: white;
+  color: #161c25;
+  font: inherit;
+  font-size: 15px;
+  min-width: 0;
+}
+.bookTools input {
+  width: 38%;
+}
+.bookTools select {
+  flex: 1;
+  font-weight: 580;
+}
+.bookGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(320px, 1fr);
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+}
+.paper,
+.directory {
+  display: flex;
+  flex-direction: column;
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #e2e6ec;
+}
+.directory {
+  min-height: 0;
+}
+.paperBar,
+.indexState {
+  display: flex;
+  flex-shrink: 0;
+  gap: 9px;
+  min-height: 53px;
+  padding: 9px 16px;
+  align-items: center;
+  background: #eef1f6;
+  font-size: 13px;
+}
+.paperBar strong {
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+.enlarge,
+.modelLink {
+  color: #174899;
+  min-height: 32px;
+  padding: 5px 13px;
+  border-radius: 32px;
+  background: white;
+  font-size: 13px;
+}
+.enlarge {
+  width: 32px;
+  font-size: 19px;
+  flex-shrink: 0;
+}
+.paperView {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  align-items: safe center;
+}
+.paperView img {
+  width: 100%;
+  cursor: zoom-in;
+  display: block;
+  max-width: none;
+}
+.paperView.magnified img {
+  width: max(165%, 1200px);
+  cursor: zoom-out;
+}
+.credit,
+.caution {
+  font-size: 12px;
+  color: #636b79;
+  line-height: 1.5;
+}
+.credit {
+  padding: 12px 16px;
+}
+.results {
+  overflow: auto;
+  min-height: 0;
+  position: relative;
+  overscroll-behavior: contain;
+}
+.result {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  text-align: left;
+  justify-content: flex-start;
+  width: 100%;
+  padding: 13px;
+  border-bottom: 1px solid #e8ebf0;
+  line-height: 1.4;
+}
+.result:hover {
+  background: #f4f6fa;
+}
+.result.picked {
+  background: #e8f0ff;
+  box-shadow: inset 3px 0 #1859b1;
+}
+.pos {
+  font-weight: 620;
+  color: #315895;
+  width: 24px;
+  flex-shrink: 0;
+}
+.entry {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 4px;
+  flex: 1;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  white-space: normal;
+}
+.entry b {
+  font-weight: 650;
+}
+.entry small,
+.qty {
+  font-size: 12px;
+  color: #6c7481;
+}
+.desc {
+  font-weight: 430;
+}
+.about {
+  padding: 14px 20px;
+  font-size: 15px;
+  line-height: 1.55;
+}
+@media (max-width: 800px) {
+  dialog.bookPanel {
+    height: 100dvh;
+    width: 100vw;
+    border-radius: 0;
+  }
+  .bookPanel .body {
+    padding: 0 12px 10px;
+    gap: 9px;
+  }
+  .bookPanel .head {
+    padding: 10px 14px;
+  }
+  .bookPanel .head h2 {
+    font-size: 21px;
+  }
+  .bookTools {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .bookTools input,
+  .bookTools select {
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 16px;
+  }
+  .bookGrid {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(150px, 1.1fr) minmax(120px, 1fr);
+    gap: 9px;
+  }
+  .credit,
+  .caution {
+    font-size: 10px;
+    line-height: 1.23;
+  }
+  .credit {
+    padding: 5px 10px;
+  }
+  .paperBar,
+  .indexState {
+    min-height: 32px;
+    font-size: 11px;
+    padding: 3px 9px;
+  }
+  .modelLink {
+    font-size: 11px;
+    max-width: 42%;
+    padding: 2px 6px;
+  }
+  .paperView:not(.magnified) img {
+    height: 100%;
+    object-fit: contain;
+  }
+}
+@media (max-height: 560px) {
+  .bookGrid {
+    flex: none;
+    height: 490px;
+  }
+}
+.sheet {
+  position: relative;
+  flex: none;
+  width: 100%;
+  aspect-ratio: 850/601;
+}
+.paperView.magnified .sheet {
+  width: max(165%, 1200px);
+}
+.paperView.magnified .sheet img {
+  width: 100%;
+}
+.focusNo {
+  position: absolute;
+  width: 3.7%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 2px solid #ec363e;
+  border-radius: 50%;
+  background: #ffbc3838;
+  pointer-events: none;
+}
+@media (max-width: 800px) {
+  .paperView:not(.magnified) .sheet {
+    width: min(100%, 38dvh);
+    margin: auto;
+  }
+}
+dialog.references {
+  margin: auto;
+  inset: 0;
+  border-radius: 23px;
+  width: min(1280px, 95vw);
+  height: min(746px, 94dvh);
+  background: #f7f8fa;
+}
+.references .body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 25px;
+  min-height: 0;
+}
+.refTabs,
+.refFoot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.refTabs {
+  overflow-x: auto;
+  min-height: 37px;
+}
+.refTabs button {
+  flex: none;
+  border-radius: 38px;
+  background: #e8eaee;
+  font-size: 14px;
+  padding: 9px 16px;
+}
+.refTabs button[aria-pressed='true'] {
+  background: #1f2530;
+  color: white;
+}
+.refImages {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+}
+.refImages figure {
+  position: relative;
+  margin: 0;
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+}
+.refImages img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.refImages figure + figure {
+  background: #e7e7e7;
+}
+.refImages figcaption {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  padding: 6px 10px;
+  background: #141c29bf;
+  border-radius: 7px;
+  font-size: 12px;
+  color: white;
+}
+.refFoot {
+  justify-content: space-between;
+  gap: 18px;
+}
+.refFoot p {
+  max-width: 790px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #454c58;
+}
+.refFoot button {
+  flex: none;
+}
+@media (max-width: 760px) {
+  dialog.references {
+    height: 100dvh;
+    width: 100vw;
+    border-radius: 0;
+  }
+  .references .head {
+    padding: 12px 14px;
+  }
+  .references .body {
+    padding: 0 13px 13px;
+    gap: 8px;
+  }
+  .references .head h2 {
+    font-size: 21px;
+  }
+  .refImages {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 7px;
+  }
+  .refTabs {
+    gap: 5px;
+    min-height: 33px;
+  }
+  .refTabs button {
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+  .refImages figcaption {
+    font-size: 10px;
+    top: 6px;
+    left: 7px;
+  }
+  .refFoot {
+    flex-direction: column;
+    gap: 9px;
+  }
+  .refFoot p {
+    font-size: 12px;
+  }
+  .refFoot button {
+    height: 38px;
+  }
+}
+@media (max-height: 510px) {
+  .refImages {
+    min-height: 355px;
+  }
+}

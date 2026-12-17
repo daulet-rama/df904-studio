@@ -5,12 +5,16 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "vite build && vite build --mode soft --config vite.soft.js && npm run ultra",
+    "build": "vite build && vite build --mode soft --config vite.soft.js && npm run ultra && npm run factory",
     "preview": "vite preview",
     "model": "node model/build.js && python3 model/prepare/segment.py && python3 model/prepare/pack.py && node model/assemble.js && python3 model/prepare/shadows.py",
     "soft": "vite build --mode soft --config vite.soft.js",
     "ultra": "vite build --mode ultra --config vite.ultra.js && mkdir -p docs/ultra && cp -R public/ultra/. docs/ultra/",
-    "model:ultra": "export ULTRA=1 && node --max-old-space-size=6144 model/build.js && python3 model/prepare/segment.py && python3 model/prepare/pack.py && node --max-old-space-size=6144 model/assemble.js && python3 model/prepare/shadows.py && python3 model/contacts.py"
+    "model:ultra": "export ULTRA=1 && node --max-old-space-size=6144 model/build.js && python3 model/prepare/segment.py && python3 model/prepare/pack.py && node --max-old-space-size=6144 model/assemble.js && python3 model/prepare/shadows.py && python3 model/contacts.py",
+    "factory": "cd factory && vite build",
+    "factory:model": "cd factory && node model/build.js && node model/assemble.js && python3 model/prepare/shadows.py && python3 model/contacts.py && CHECK_BAKE=1 node model/check.js",
+    "factory:check": "cd factory && CHECK_BAKE=1 node model/check.js",
+    "factory:render": "cd factory && blender --background --factory-startup --python-exit-code 1 --python model/blender.py && blender --background DF904-Factory.blend --python-exit-code 1 --python model/stills.py && sh model/thumbnails.sh && cp public/stills/overview.webp public/preview.webp"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",
