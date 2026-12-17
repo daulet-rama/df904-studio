@@ -1,3 +1,4 @@
+import { ultra } from './ultra'
 import * as T from 'three'
 import { finishMaterial as finishBase } from './baseline'
 
@@ -31,10 +32,14 @@ function grain(m, cut, amp, tone) {
       )
   }
 }
-const soft = import.meta.env.MODE === 'soft'
+const soft = ultra || import.meta.env.MODE === 'soft'
 export function finishMaterial(m, id) {
   const name = m.name
   if (m.map) m.map.anisotropy = 8
+  if (ultra && ['casting', 'castAl', 'oxide', 'hoseRubber', 'paint', 'cellulose'].includes(name)) {
+    grain(m, 970, name === 'paint' ? 0.052 : 0.134, 0.099)
+    return m
+  }
   if (id === 'cap' && name === 'silver') {
     m.roughness = 0.325
     m.metalness = 0.803

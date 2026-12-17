@@ -3,11 +3,31 @@ import * as T from 'three'
 import { Document, NodeIO } from '@gltf-transform/core'
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
 import { MeshoptEncoder } from 'meshoptimizer'
-import { collect } from './geometry.js'
+import { collect, parts } from './geometry.js'
 import './tractor.js'
 import './powertrain.js'
 
+if (process.env.ULTRA) {
+  for (const name of ['engine', 'hose']) parts.delete(name)
+  await import('./ultra/block.js')
+  await import('./ultra/diesel.js')
+  await import('./ultra/loom.js')
+  await import('./ultra/cooling.js')
+  await import('./ultra/body.js')
+}
 const palette = {
+  casting: ['424f5b', 0.4, 0.477],
+  paint: ['405263', 0.5, 0.301],
+  castAl: ['a8a8a3', 0.6, 0.407],
+  oxide: ['765e4e', 0.52, 0.493],
+  pipe: ['c3c2ba', 0.83, 0.264],
+  hoseRubber: ['212327', 0.02, 0.525],
+  wireRed: ['bd291c', 0.06, 0.392],
+  wireBlue: ['1665a4', 0.04, 0.39],
+  amber: ['f1a823', 0.06, 0.39],
+  teal: ['297b62', 0.07, 0.42],
+  cellulose: ['d59b4a', 0.03, 0.79],
+  paperEdge: ['ebb764', 0.03, 0.72],
   blue: ['0647bb', 0.34, 0.232],
   blueDark: ['0b3693', 0.32, 0.29],
   black: ['10141a', 0.06, 0.43],

@@ -8,6 +8,8 @@ import './retrofit.js'
 import './tyres.js'
 import './trim.js'
 import { execFileSync } from 'node:child_process'
+const ultra = Boolean(process.env.ULTRA)
+const file = ultra ? 'public/ultra/df904.glb' : 'public/df904-hd.glb'
 const directory = process.argv[2] || '.build/meshy'
 const io = new NodeIO()
   .registerExtensions(ALL_EXTENSIONS)
@@ -30,7 +32,27 @@ for (const [name] of groups) {
   if (!nodes[name]) continue
   for (const p of nodes[name].listPrimitives()) p.dispose()
 }
-const motor = ['engine', 'alternator', 'filter', 'cooler', 'fan', 'radiator', 'cap', 'hose']
+const motor = [
+  'loom',
+  'plug',
+  'pump',
+  'injectors',
+  'starter',
+  'fastener',
+  'washer',
+  'clip',
+  'clipEnd',
+  'filterDisk',
+  'pleats',
+  'engine',
+  'alternator',
+  'filter',
+  'cooler',
+  'fan',
+  'radiator',
+  'cap',
+  'hose',
+]
 for (const [id, m] of Object.entries(nodes)) {
   for (const p of m.listPrimitives()) {
     const a = p.getAttribute('POSITION'),
@@ -55,6 +77,18 @@ for (const [id, m] of Object.entries(nodes)) {
         z = (z - s * (front ? 0.845 : 0.838)) * (front ? 1.121 : 1.1) + s * (front ? 0.864 : 0.804)
       }
       a.setElement(i, [x, y, z])
+      if (ultra && motor.includes(id)) {
+        const normal = p.getAttribute('NORMAL'),
+          n = normal.getElement(i, [])
+        n[0] /= 0.862
+        n[1] /= 0.968
+        n[2] /= 0.792
+        const len = Math.hypot(...n) || 1
+        normal.setElement(
+          i,
+          n.map((t) => t / len),
+        )
+      }
     }
   }
 }
@@ -171,7 +205,16 @@ if (!process.env.DRAFT) {
   const ao = execFileSync('.build/ambient', [], { input: raw, maxBuffer: 95000000 })
   for (const { p, off, count, mat, name } of parts) {
     const c = new Uint8Array(count * 3)
-    const weight = mat === 'body' ? 0.55 : mat === 'frame' ? 0.77 : 0.88
+    const weight =
+      mat === 'body'
+        ? 0.55
+        : mat === 'frame'
+          ? 0.77
+          : ultra && motor.includes(name)
+            ? ['pleats', 'washer', 'fastener', 'filterDisk'].includes(name)
+              ? 0.39
+              : 0.731
+            : 0.88
     for (let i = 0; i < count; i++) {
       const shadow = ao.readFloatLE(4 * (off + i))
       const a = 1 - weight * (1 - shadow)
@@ -181,10 +224,23 @@ if (!process.env.DRAFT) {
   }
 }
 await d.transform(prune())
+let faces = 0
+for (const node of root.listNodes()) {
+  const count = node
+    .getMesh()
+    .listPrimitives()
+    .reduce((sum, p) => sum + p.getIndices().getCount() / 3, 0)
+  faces += count
+  console.log(node.getName(), count)
+}
+console.log('faces', faces)
 await io.write('.build/real.glb', d)
-d.createExtension(EXTTextureWebP).setRequired(true)
-for (const t of root.listTextures())
-  t.setImage(fs.readFileSync(directory + '/' + t.getName() + '.webp')).setMimeType('image/webp')
+// Keep the high-quality source maps in the heavy release. The base build uses WebP.
+if (!ultra || process.env.DRAFT) {
+  d.createExtension(EXTTextureWebP).setRequired(true)
+  for (const t of root.listTextures())
+    t.setImage(fs.readFileSync(directory + '/' + t.getName() + '.webp')).setMimeType('image/webp')
+}
 await MeshoptEncoder.ready
 await d.transform(
   meshopt({
@@ -195,5 +251,5 @@ await d.transform(
     quantizeTexcoord: 16,
   }),
 )
-await io.write('public/df904-hd.glb', d)
-console.log(fs.statSync('public/df904-hd.glb').size, root.listNodes().length)
+await io.write(file, d)
+console.log(fs.statSync(file).size, root.listNodes().length)

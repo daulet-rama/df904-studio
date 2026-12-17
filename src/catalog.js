@@ -1,3 +1,4 @@
+import { ultra, extend } from './ultra.js'
 // Pages refer to the printed page numbers in the 2019 DF804 / DF904 parts book.
 export const powertrain = ['engine', 'fan', 'radiator', 'cap', 'hose', 'cooler', 'filter', 'alternator']
 const wheels = (x) => ['Tire', 'Rim', 'Disk', 'Hub'].map((n) => x + 'L' + n)
@@ -155,6 +156,7 @@ export const parts = {
     -0.78,
   ),
 }
+if (ultra) extend(parts, powertrain, item)
 export const specs = [
   [
     'Двигатель',

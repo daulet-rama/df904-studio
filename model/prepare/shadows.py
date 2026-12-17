@@ -1,4 +1,5 @@
 from pathlib import Path
+import os
 
 from PIL import Image, ImageFilter
 
@@ -6,4 +7,4 @@ from PIL import Image, ImageFilter
 mask = Image.frombytes("L", (512, 512), Path(".build/ground.bin").read_bytes())
 im = Image.new("RGBA", mask.size, (19, 20, 22, 0))
 im.putalpha(mask.filter(ImageFilter.GaussianBlur(2.04)))
-im.save("public/ground.png", optimize=True)
+im.save("public/ultra/ground.png" if os.getenv("ULTRA") else "public/ground.png", optimize=True)

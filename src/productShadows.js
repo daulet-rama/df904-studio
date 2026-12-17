@@ -1,10 +1,14 @@
+import { ultra, baseForImages } from './ultra'
+import hiPositions from './contact-ultra.json'
 import * as T from 'three'
-import positions from './contact-data.json'
+import lowPositions from './contact-data.json'
 
 // A thin local shadow plane for each assembly. Its coordinates follow the same
 // datum as the real meshes. The plane recedes before the camera goes underneath.
 export function productShadows(scene, request) {
-  const atlas = new T.TextureLoader().load('./contacts.png', request)
+  const positions = ultra ? hiPositions : lowPositions,
+    cols = ultra ? 6 : 5
+  const atlas = new T.TextureLoader().load(baseForImages + 'contacts.png', request)
   atlas.minFilter = T.LinearFilter
   atlas.generateMipmaps = false
   const plane = new T.Mesh(
@@ -32,8 +36,8 @@ export function productShadows(scene, request) {
       key = group
       plane.scale.setScalar(w)
       plane.position.set(x, y - w * 0.001, z)
-      atlas.repeat.set(1 / 5, 1 / 5)
-      atlas.offset.set((i % 5) / 5, (4 - Math.floor(i / 5)) / 5)
+      atlas.repeat.set(1 / cols, 1 / cols)
+      atlas.offset.set((i % cols) / cols, (cols - 1 - Math.floor(i / cols)) / cols)
     }
     plane.material.opacity = (split ? 0.385 : 0.534) * fade * T.MathUtils.smoothstep(el, 0, 0.09)
   }

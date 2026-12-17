@@ -1405,6 +1405,9 @@ dd {
     height: 27px;
   }
 }
+.marker[data-part='fastener']::after,
+.marker[data-part='plug']::after,
+.marker[data-part='clip']::after,
 .marker[data-part='cap']::after {
   content: '';
   position: absolute;

@@ -1,3 +1,5 @@
+import { ultra } from './ultra'
+import { powertrain } from './catalog'
 import { gallery } from './stills'
 import './style.css'
 import {
@@ -84,7 +86,7 @@ const state = {
   fan: false,
   compare: false,
 }
-if (import.meta.env.MODE === 'soft') {
+if (ultra || import.meta.env.MODE === 'soft') {
   const params = new URLSearchParams(location.search)
   const key = params.get('part')
   if (features.includes(key)) {
@@ -103,7 +105,7 @@ app.insertAdjacentHTML(
  <div id="hotspots"></div>
  <div id="comparison" hidden>
    <div class="divider"></div>
-   <div class="compare-labels"><span>V2 · Meshy</span><span>${import.meta.env.MODE === 'soft' ? 'Студийный свет' : 'V3 · Studio'}</span></div>
+   <div class="compare-labels"><span>V2 · Meshy</span><span>${ultra ? 'Детализированная модель' : import.meta.env.MODE === 'soft' ? 'Студийный свет' : 'V3 · Studio'}</span></div>
    <div class="knob">${icon('chevrons-left-right')}</div>
    <input id="wipe" type="range" aria-label="Граница между первой и второй версиями" min="0" max="1000" value="550">
  </div>
@@ -193,7 +195,9 @@ function updateInfo() {
       }
     }
   }
-  control('marks').disabled = !!detail && !['motor', 'radiator', 'cab'].includes(detail)
+  control('marks').disabled =
+    !!detail &&
+    !['motor', 'radiator', 'cab', ...(ultra ? ['pump', 'filter', 'loom', 'hose'] : [])].includes(detail)
 }
 function updateTags() {
   const layer = $('#hotspots')
@@ -211,8 +215,7 @@ function updateTags() {
     if (id === 'open') button.dataset.mode = 'engine'
     else button.dataset.part = id
     layer.append(button)
-    if (['filter', 'alternator', 'engine', 'radiator', 'cap', 'fan', 'cooler', 'hose'].includes(name))
-      p = [p[0] * 0.862 - 0.131, p[1] * 0.968 + 0.014, p[2] * 0.792]
+    if (powertrain.includes(name)) p = [p[0] * 0.862 - 0.131, p[1] * 0.968 + 0.014, p[2] * 0.792]
     if (['seat', 'steering'].includes(name)) p[0] -= 0.191
     tags.push({ p, name, button, mirror })
   }
@@ -237,6 +240,12 @@ function updateTags() {
         mark('alternator', [-1.023, 1.168, 0.423], 'alternator')
         if (!detail) mark('motor', [-0.615, 1.466, 0.283], 'engine')
         mark('radiator', [-1.412, 1.344, 0.316], 'radiator')
+        if (ultra && detail === 'motor') {
+          mark('pump', [-0.646, 1.064, 0.449], 'pump')
+          mark('loom', [-0.558, 1.306, 0.52], 'loom')
+          mark('fastener', [-0.471, 1.563, 0.14], 'fastener')
+          if (split) mark('starter', [-0.505, 1.119, -0.448], 'starter')
+        }
         if (split) mark('fan', [-1.248, 1.26, 0.008], 'fan')
       }
       if (detail === 'radiator' || split) {
@@ -244,6 +253,14 @@ function updateTags() {
         mark('hose', [-1.178, 1.563, -0.163], 'hose')
         mark('cooler', [-1.59, 1.228, 0.059], 'cooler')
       }
+    } else if (ultra && detail === 'loom') {
+      mark('plug', [-0.385, 1.521, 0.312], 'plug')
+    } else if (ultra && detail === 'hose') {
+      mark('clip', [-1.32, 1.533, -0.153], 'clip')
+    } else if (ultra && detail === 'filter' && split) {
+      mark('pleats', [-0.315, 0.982, 0.399], 'pleats')
+    } else if (ultra && detail === 'pump') {
+      mark('injectors', [-0.65, 1.333, 0.48], 'injectors')
     } else if (detail === 'cab') {
       mark('steering', [0.633, 1.869, 0.08], 'steering')
       mark('seat', [1.237, 1.903, 0.179], 'seat')
@@ -295,7 +312,7 @@ function select(id) {
     if (state.mode === 'overview') return changeMode('engine')
     if (state.mode === 'engine') return changeMode('overview')
   }
-  let part = id
+  let part = ultra ? { clipEnd: 'clip', filterDisk: 'filter', washer: 'fastener' }[id] || id : id
   if (id.startsWith('front') || id.startsWith('fender')) part = 'front'
   if (id.startsWith('rear')) part = 'rear'
   if (id.startsWith('weight') || id === 'pin') part = 'ballast'

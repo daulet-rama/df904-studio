@@ -36,7 +36,7 @@ cam.data.clip_start = 0.003
 cam.data.clip_end = 600
 floor = s.objects["Floor"]
 floor.scale = (10, 10, 10)
-path = Path("public/stills")
+path = Path("public/ultra/stills" if os.getenv("ULTRA") else "public/stills")
 path.mkdir(exist_ok=True)
 subjects = {
     "overview": (-2.33, 0.135, None),
@@ -59,6 +59,13 @@ subjects = {
     "steering": (-0.72, 0.74, "steering"),
     "seat": (-0.9, 0.28, "seat"),
 }
+if os.getenv("ULTRA"):
+    import subprocess
+    import json
+    cfg=json.loads(subprocess.check_output(["node","--input-type=module","-e","import {parts} from './src/catalog.js';console.log(JSON.stringify(parts))"]))
+    for key,spec in cfg.items():
+        az,el,_=subjects.get(key,(spec["angle"],.32,None))
+        subjects[key]=(az, .53 if key=="fastener" else el, " ".join(spec["nodes"]))
 for key, (az, el, names) in subjects.items():
     if os.getenv("SUBJECT") and key not in os.getenv("SUBJECT").split():
         continue

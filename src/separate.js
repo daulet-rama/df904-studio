@@ -1,7 +1,12 @@
+import { ultra, spreadFor } from './ultra.js'
 import { Vector3 } from 'three'
 import { parts } from './catalog.js'
 const V = (...v) => new Vector3(...v)
 export function separate(id, name) {
+  if (ultra) {
+    const delta = spreadFor(id, name)
+    if (delta) return V(...delta)
+  }
   if (id === 'front' || id === 'rear') {
     return V(0, 0, [-0.62, 0.06, 0.52, 0.86][parts[id].nodes.indexOf(name)] * (id === 'front' ? 0.754 : 1))
   }

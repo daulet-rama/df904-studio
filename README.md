@@ -95,3 +95,28 @@ blender --background DF904-Studio.blend --python model/probe.py
 python3 model/contacts.py
 npm run build
 ```
+
+## Детализированная модель
+
+[Весь трактор](https://daulet-rama.github.io/df904-studio/ultra.html) · [Двигатель в разборке](https://daulet-rama.github.io/df904-studio/ultra.html?part=motor&split=1) · [Проводка](https://daulet-rama.github.io/df904-studio/ultra.html?part=loom) · [Крепёж](https://daulet-rama.github.io/df904-studio/ultra.html?part=fastener&split=1) · [Фильтр](https://daulet-rama.github.io/df904-studio/ultra.html?part=filter&split=1)
+
+Страница `ultra.html` загружает отдельную модель с 57 группами геометрии. В каталоге 25 интерактивных узлов. За пределами модели находятся карты света и контактных теней, галерея из 27 рендеров Cycles и модель сравнения V2. Версии `index.html` и `soft.html` работают со своей прежней геометрией.
+
+Можно последовательно открыть двигатель, жгут и разъём, затем кнопкой «Назад» вернуться к разобранному двигателю. У патрубка снимаются хомуты, у болта отделяется шайба, у масляного фильтра извлекается картридж. На кнопке с точкой внизу можно отключить метки. Параметр `marks=0` делает это при открытии узла.
+
+Новые механические детали, включая разводку проводки, крепёж, части стартера и насоса, смоделированы для демонстрации. Цвета, траектории, размеры и обозначения на модели условны. Для технического обслуживания или подбора запчастей нужна документация конкретной комплектации.
+
+### Сборка
+
+Для готовой геометрии достаточно `npm ci` и `npm run build`. Для отдельной страницы после основной сборки можно использовать `npm run ultra`. Проверка контрольных размеров и целостности сцены выполняется командой `ULTRA=1 node model/ultra/verify.js`. Скрипт включает в лимит 100 000 000 байт даже изображения, открываемые по запросу, и версию для сравнения.
+
+Для повторной генерации нужны описанные выше локальная модель Meshy, окружение Python, компилятор C++ с поддержкой OpenMP, Blender и FFmpeg. Запускайте из корня проекта. Переменная ULTRA действует только для перечисленных команд. Итоговый файл Blender хранится локально.
+
+```sh
+npm run model:ultra
+ULTRA=1 blender --background --factory-startup --python-exit-code 1 --python model/blender.py
+ULTRA=1 blender --background DF904-Ultra.blend --python-exit-code 1 --python model/stills.py
+ULTRA=1 sh model/thumbnails.sh
+npm run build
+ULTRA=1 node model/ultra/verify.js
+```

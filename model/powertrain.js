@@ -279,9 +279,37 @@ group([-0.315, 0.982, 0.337], [0, 0, 0], () => {
     group([0, 0, 0], [0, (tau * i) / 15, 0], () =>
       box('enamel', [0, -0.097, 0.077], [0.02, 0.061, 0.006], 0.003),
     )
-  for (const y of [0.023, 0.081]) cyl('blue', [0, y, 0], 0.07955, 0.007, 'y', 88)
-  cyl('blue', [0, 0.052, 0], 0.07965, 0.042, 'y', 88)
-  for (const y of [-0.048, -0.042, -0.036]) cyl('blueDark', [0, y, 0], 0.0795, 0.0024, 'y', 88)
+  if (process.env.ULTRA) {
+    // Use annular enamel bands to leave the can open when the insert is withdrawn.
+    for (const [r, y, h] of [
+      [0.07955, 0.023, 0.007],
+      [0.07955, 0.081, 0.007],
+      [0.07965, 0.052, 0.042],
+      [0.0795, -0.048, 0.0024],
+      [0.0795, -0.042, 0.0024],
+      [0.0795, -0.036, 0.0024],
+    ]) {
+      const a = y - h / 2,
+        b = y + h / 2
+      lathe(
+        y < 0 ? 'blueDark' : 'blue',
+        [0, 0, 0],
+        [
+          [0.078, a],
+          [r, a],
+          [r, b],
+          [0.078, b],
+          [0.078, a],
+        ],
+        'y',
+        88,
+      )
+    }
+  } else {
+    for (const y of [0.023, 0.081]) cyl('blue', [0, y, 0], 0.07955, 0.007, 'y', 88)
+    cyl('blue', [0, 0.052, 0], 0.07965, 0.042, 'y', 88)
+    for (const y of [-0.048, -0.042, -0.036]) cyl('blueDark', [0, y, 0], 0.0795, 0.0024, 'y', 88)
+  }
   // Text follows the cylindrical surface.
   for (const [str, h, y, m] of [
     ['OIL FILTER', 0.013, 0.052, 'white'],
@@ -293,6 +321,7 @@ group([-0.315, 0.982, 0.337], [0, 0, 0], () => {
           label(m, str[i], [0, y, 0.0799], h, 0.0011, [0, 0, 0], 0),
         )
   }
+  if (process.env.ULTRA) return
   ring('silver', [0, 0.111, 0], 0.08, 0.0028, 'y', 80, 8)
   cyl('alloy', [0, 0.113, 0], 0.078, 0.004, 'y', 80)
   ring('rubber', [0, 0.117, 0], 0.067, 0.005, 'y', 66, 10)

@@ -1,3 +1,4 @@
+import { baseForImages } from './ultra'
 import { parts } from './catalog'
 
 // The gallery is loaded on demand, one rendered view at a time.
@@ -9,7 +10,7 @@ export function gallery({ panel, dialog, icon, current, choose }) {
     'Студийные рендеры',
     `
     <div class="still-view" tabindex="0"><img alt="" draggable="false"><span class="image-status">Загрузка…</span></div>
-    <div class="film" aria-label="Выберите ракурс">${ids.map((id, i) => `<button data-shot="${i}" aria-label="${title(id)}" title="${title(id)}"><img alt="" width="68" height="51" src="./thumb/${id}.webp"></button>`).join('')}</div>
+    <div class="film" aria-label="Выберите ракурс">${ids.map((id, i) => `<button data-shot="${i}" aria-label="${title(id)}" title="${title(id)}"><img alt="" width="68" height="51" src="${baseForImages}thumb/${id}.webp"></button>`).join('')}</div>
     <div class="still-bar">
       <div class="caption" aria-live="polite"><small></small><strong></strong></div>
       <div class="stepper">
@@ -49,7 +50,7 @@ export function gallery({ panel, dialog, icon, current, choose }) {
     img.onerror = () => {
       q('.image-status').textContent = 'Не удалось загрузить рендер'
     }
-    img.src = './stills/' + id + '.webp'
+    img.src = baseForImages + 'stills/' + id + '.webp'
     img.alt = title(id)
     q('a').href = img.src
     q('a').download = 'DF904-' + id + '.webp'

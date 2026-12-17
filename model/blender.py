@@ -1,6 +1,7 @@
 """Run from project root with blender --background --factory-startup --python model/blender.py."""
 
 from pathlib import Path
+import os
 
 import bpy
 from mathutils import Vector
@@ -64,7 +65,7 @@ for m in bpy.data.materials:
     if m.name == "body":
         shader.inputs["Coat Weight"].default_value = 0.38
         shader.inputs["Coat Roughness"].default_value = 0.22
-    if m.name in {"rubber", "tread", "leather", "iron", "alloy", "motor", "steel", "belt"}:
+    if m.name in {"rubber", "tread", "leather", "casting", "paint", "castAl", "oxide", "hoseRubber", "iron", "alloy", "motor", "steel", "belt"}:
         n = m.node_tree.nodes.new("ShaderNodeTexNoise")
         n.inputs["Scale"].default_value = 700 if m.name in {"rubber", "tread", "leather"} else 540
         n.inputs["Detail"].default_value = 2
@@ -121,4 +122,4 @@ scene.render.filepath = "//DF904.png"
 print("Tractor objects", len(tractor), [obj.name for obj in tractor if obj.name == "hood"])
 bpy.ops.file.pack_all()
 bpy.context.preferences.filepaths.save_version = 0
-bpy.ops.wm.save_as_mainfile(filepath=str(Path("DF904-Studio.blend").resolve()), compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(Path("DF904-Ultra.blend" if os.getenv("ULTRA") else "DF904-Studio.blend").resolve()), compress=True)

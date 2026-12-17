@@ -1,6 +1,7 @@
 """Bake compact, soft contact shadows in the coordinate system of each product assembly."""
 
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -50,7 +51,10 @@ def get(k, cols):
 
 
 groups = json.loads(subprocess.check_output(["node", "model/atlas-groups.js"]))
-sheet = Image.new("L", (5 * 224, 5 * 224))
+ultra = os.getenv("ULTRA") == "1"
+cols = 6 if ultra else 5
+assert len(groups) <= cols**2
+sheet = Image.new("L", (cols * 224, cols * 224))
 metrics = {}
 for i, (key, names) in enumerate(groups.items()):
     verts = []
@@ -84,7 +88,7 @@ for i, (key, names) in enumerate(groups.items()):
     fine = mask.filter(ImageFilter.GaussianBlur(1.44))
     soft = mask.filter(ImageFilter.GaussianBlur(4.3))
     mask = Image.blend(fine, soft, 0.29)
-    sheet.paste(mask, (i % 5 * 224, i // 5 * 224))
+    sheet.paste(mask, (i % cols * 224, i // cols * 224))
     metrics[key] = [i, *[round(float(a), 6) for a in center], round(float(size), 6)]
-sheet.save("public/contacts.png", optimize=True)
-Path("src/contact-data.json").write_text(json.dumps(metrics, indent=2) + "\n")
+sheet.save("public/ultra/contacts.png" if ultra else "public/contacts.png", optimize=True)
+Path("src/contact-ultra.json" if ultra else "src/contact-data.json").write_text(json.dumps(metrics, indent=2) + "\n")

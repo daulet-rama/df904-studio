@@ -1,3 +1,4 @@
+import { ultra, baseForImages, spreadAll } from './ultra'
 import { separate } from './separate'
 import { metalOcclusion, installFilm } from './film'
 import { productShadows } from './productShadows'
@@ -10,7 +11,7 @@ import { HDRLoader } from 'three/addons/loaders/HDRLoader.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { finishMaterial } from './studio'
 import { parts } from './catalog'
-const soft = import.meta.env.MODE === 'soft'
+const soft = ultra || import.meta.env.MODE === 'soft'
 const V = (...v) => new T.Vector3(...v),
   clamp = T.MathUtils.clamp,
   lerp = T.MathUtils.lerp
@@ -23,6 +24,7 @@ const angleDiff = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a))
 const hinge = V(-0.114, 1.733, 0)
 const zero = V()
 function explosion(name) {
+  if (ultra && spreadAll(name)) return V(...spreadAll(name))
   if (/^(rear|front)/.test(name)) {
     const front = name.startsWith('front'),
       s = name.includes('L') ? 1 : -1
@@ -155,8 +157,10 @@ export async function viewer(view, onSelect, onStop, onProgress) {
   const [{ scene: model }, map] = await Promise.all([
     new GLTFLoader()
       .setMeshoptDecoder(MeshoptDecoder)
-      .loadAsync('./df904-hd.glb', (e) => onProgress(e.loaded / (e.total || 11161916))),
-    new T.TextureLoader().loadAsync('./ground.png'),
+      .loadAsync(ultra ? './ultra/df904.glb' : './df904-hd.glb', (e) =>
+        onProgress(e.loaded / (e.total || (ultra ? 30504916 : 11161916))),
+      ),
+    new T.TextureLoader().loadAsync(baseForImages + 'ground.png'),
     lighting(scene, renderer),
   ])
   const updateShadow = soft ? productShadows(scene, request) : null
@@ -291,6 +295,19 @@ export async function viewer(view, onSelect, onStop, onProgress) {
             detail
           ] ?? 0.27
       }
+      if (ultra) {
+        if (detail === 'fastener') e = 0.56
+        if (detail === 'clip') e = 0.54
+        if (detail === 'filter' && split) {
+          a = -0.38
+          e = 0.57
+        }
+        if (detail === 'plug') e = 0.34
+        if (detail === 'motor' && split) {
+          a = -0.41
+          e = 0.26
+        }
+      }
       if (split && ['front', 'rear'].includes(detail)) a = -1.018
       if (split && detail === 'radiator') a = -0.914
       const projected = size.x * Math.abs(Math.cos(a)) + size.z * Math.abs(Math.sin(a))
@@ -298,6 +315,13 @@ export async function viewer(view, onSelect, onStop, onProgress) {
       height = Math.max(size.y + extent * 0.154, projected * 0.735) * 1.58
       width = Math.max(projected + extent * 0.15, size.y * 0.86) * (portrait ? 1.154 : 1.89)
       if (detail === 'motor' && split) width *= 0.93
+      if (
+        ultra &&
+        ['pump', 'injectors', 'clip', 'loom', 'plug', 'starter', 'pleats', 'hose'].includes(detail)
+      ) {
+        width *= 0.937
+        height *= 0.946
+      }
       if (
         soft &&
         !portrait &&
@@ -441,7 +465,28 @@ export async function viewer(view, onSelect, onStop, onProgress) {
     target.addScaledVector(s.side, pop * u * (s.entering ? 1 : 0))
     for (const [id, a] of Object.entries(s.start)) {
       const n = nodes[id]
-      const p = V().lerpVectors(a.pos, a.to.pos, k)
+      // Ease larger assemblies out of the way before lifting the harness.
+      const phase =
+        ultra &&
+        detail === 'motor' &&
+        !s.entering &&
+        [
+          'loom',
+          'plug',
+          'filter',
+          'pleats',
+          'filterDisk',
+          'starter',
+          'fastener',
+          'washer',
+          'pump',
+          'injectors',
+        ].includes(id)
+          ? split
+            ? progress(v, 0.12, 1)
+            : progress(v, 0, 0.88)
+          : k
+      const p = V().lerpVectors(a.pos, a.to.pos, phase)
       if (
         (s.entering || s.leaving) &&
         (id === 'cap' || id === 'filter') &&
@@ -534,7 +579,9 @@ export async function viewer(view, onSelect, onStop, onProgress) {
       if (tag.name) p.applyMatrix4(nodes[tag.name].matrixWorld)
       p.project(camera)
       const x = ((p.x + 1) * w) / 2,
-        y = ((1 - p.y) * h) / 2 - (tag.name === 'cap' ? 36 : 0)
+        y =
+          ((1 - p.y) * h) / 2 -
+          (tag.name === 'cap' || (ultra && ['fastener', 'plug', 'clip'].includes(tag.name)) ? 36 : 0)
       const backView = Math.sin(az) > 0.42 && el < 0.79
       const covered =
         (!detail && mode === 'overview' && backView && tag.p[0] < -1) ||
@@ -561,7 +608,7 @@ export async function viewer(view, onSelect, onStop, onProgress) {
   function changeZoom(factor) {
     finish()
     stop()
-    goalZoom = clamp(goalZoom * factor, 0.67, detail ? 3.65 : 4.3)
+    goalZoom = clamp(goalZoom * factor, 0.67, detail ? (ultra ? 5.75 : 3.65) : 4.3)
     request()
   }
   function hit(e) {
