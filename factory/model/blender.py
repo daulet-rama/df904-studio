@@ -73,9 +73,9 @@ for m in bpy.data.materials:
     if m.name == "body":
         shader.inputs["Coat Weight"].default_value = 0.38
         shader.inputs["Coat Roughness"].default_value = 0.22
-    if m.name in {"rubber", "tread", "leather", "casting", "paint", "castAl", "oxide", "hoseRubber", "iron", "alloy", "motor", "steel", "belt"}:
+    if m.name in {"rubber", "tread", "vinyl", "leather", "casting", "paint", "castAl", "oxide", "hoseRubber", "iron", "alloy", "motor", "steel", "belt"}:
         n = m.node_tree.nodes.new("ShaderNodeTexNoise")
-        n.inputs["Scale"].default_value = 700 if m.name in {"rubber", "tread", "leather"} else 540
+        n.inputs["Scale"].default_value = 700 if m.name in {"rubber", "tread", "vinyl", "leather"} else 540
         n.inputs["Detail"].default_value = 2
         b = m.node_tree.nodes.new("ShaderNodeBump")
         b.inputs["Strength"].default_value = 0.18

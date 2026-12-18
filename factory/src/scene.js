@@ -59,6 +59,8 @@ function explosion(name) {
       oilLines: [-1.373, 0.665, 0],
       shields: [-0.976, 0.418, -0.651],
       cover: [0, 0.638, 0],
+      rangeShaft: [0, -0.166, 0.984],
+      reverseShaft: [0, -0.227, -0.818],
       input: [0, 0.136, 0.934],
       middle: [0, 0.215, -0.854],
       output: [0, 0.368, -1.147],
@@ -186,7 +188,7 @@ export async function viewer(view, onSelect, onStop, onProgress) {
 
   const [{ scene: model, stream }, map] = await Promise.all([
     geometryLoader(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), onProgress),
-    new T.TextureLoader().loadAsync(baseForImages + 'ground.png'),
+    new T.TextureLoader().loadAsync(baseForImages + 'ground.png?v=body2'),
     lighting(scene, renderer),
   ])
   const updateShadow = soft ? productShadows(scene, request) : null
@@ -279,8 +281,8 @@ export async function viewer(view, onSelect, onStop, onProgress) {
     const ratio = w / h,
       portrait = mobile(),
       compact = small()
-    let a = -2.344,
-      e = 0.112,
+    let a = -2.303,
+      e = 0.092,
       center = V(0.012, 1.323, 0),
       height = 4.56,
       width = 6.12,
@@ -337,12 +339,20 @@ export async function viewer(view, onSelect, onStop, onProgress) {
             front: -0.73,
             rear: -0.66,
             fan: -1.18,
-            hood: -0.78,
+            hood: -2.29,
           }[detail] ?? p.angle
         e =
-          { motor: 0.32, alternator: 0.35, cap: 0.54, filter: 0.4, front: 0.21, rear: 0.23, hood: 0.31 }[
-            detail
-          ] ?? 0.27
+          {
+            motor: 0.32,
+            alternator: 0.35,
+            cap: 0.54,
+            filter: 0.4,
+            front: 0.21,
+            rear: 0.23,
+            hood: 0.19,
+            seat: 0.45,
+            steering: 0.68,
+          }[detail] ?? 0.27
       }
       if (ultra) {
         if (detail === 'fastener') e = 0.56
@@ -359,11 +369,33 @@ export async function viewer(view, onSelect, onStop, onProgress) {
       }
       if (split && ['front', 'rear'].includes(detail)) a = -1.018
       if (split && detail === 'radiator') a = -0.914
+      if (split && detail === 'gears') {
+        a = -0.135
+        e = 0.91
+      }
+      if (split && detail === 'gearbox') {
+        a = -0.242
+        e = 0.781
+      }
+      if (['front', 'rear'].includes(detail) && !split) {
+        a = -0.399
+        e = 0.149
+      }
+      if (['brakes', 'axle', 'steps', 'wings'].includes(detail)) a = 1.254
       const projected = size.x * Math.abs(Math.cos(a)) + size.z * Math.abs(Math.sin(a))
       const extent = size.x * Math.abs(Math.sin(a)) + size.z * Math.abs(Math.cos(a))
       height = Math.max(size.y + extent * 0.154, projected * 0.735) * 1.58
       width = Math.max(projected + extent * 0.15, size.y * 0.86) * (portrait ? 1.154 : 1.89)
       if (detail === 'motor' && split) width *= 0.93
+      if (detail === 'gearbox' && split && !portrait) {
+        width *= 0.887
+        height *= 0.879
+      }
+      if (detail === 'gears' && split) height *= 1.13
+      if (!portrait && !split && ['hood', 'axle', 'steps', 'wings', 'brakes', 'frame'].includes(detail)) {
+        width *= 0.884
+        height *= 0.883
+      }
       if (
         ultra &&
         ['pump', 'injectors', 'clip', 'loom', 'plug', 'starter', 'pleats', 'hose'].includes(detail)
@@ -420,7 +452,9 @@ export async function viewer(view, onSelect, onStop, onProgress) {
     if (
       !detail &&
       mode !== 'explode' &&
-      ['middle', 'input', 'output', 'clutch', 'pleats', 'filterDisk'].includes(id)
+      ['middle', 'input', 'output', 'rangeShaft', 'reverseShaft', 'clutch', 'pleats', 'filterDisk'].includes(
+        id,
+      )
     )
       visible = false
     if (!weights && !detail && mode !== 'explode' && (id.startsWith('weight') || id === 'pin'))

@@ -1,17 +1,5 @@
 import { group, box, cyl, ring, rod, part, lathe, label, tau, pi, sin, cos } from '../geometry.js'
-import {
-  axis,
-  band,
-  bolt,
-  hex,
-  thread,
-  clamp,
-  conduit,
-  at,
-  bellows,
-  ferrule,
-  terminal,
-} from './fittings.js'
+import { axis, band, bolt, hex, thread, clamp, conduit, at, bellows, ferrule, terminal } from './fittings.js'
 part('pump')
 // Four elements share one pump housing. The governor and feed stage sit at opposite ends.
 group([-0.647, 1.076, 0.364], [0, 0, 0], () => {
@@ -19,8 +7,7 @@ group([-0.647, 1.076, 0.364], [0, 0, 0], () => {
   box('casting', [0, -0.016, 0], [0.293, 0.149, 0.126], 0.017, undefined, 5)
   box('steel', [0, 0.059, 0], [0.303, 0.018, 0.134], 0.006)
   box('casting', [0, 0.07, 0], [0.299, 0.017, 0.131], 0.006)
-  for (let j = 0; j < 9; j++)
-    box('steel', [-0.136 + j * 0.034, -0.011, 0.062], [0.011, 0.124, 0.014], 0.005)
+  for (let j = 0; j < 9; j++) box('steel', [-0.136 + j * 0.034, -0.011, 0.062], [0.011, 0.124, 0.014], 0.005)
   for (const s of [-1, 1]) {
     cyl('motor', [s * 0.163, -0.036, 0], 0.081, 0.051, 'x', 60)
     cyl('casting', [s * 0.194, -0.036, 0], 0.068, 0.014, 'x', 60)
@@ -87,7 +74,7 @@ for (let i = 0; i < 4; i++) {
     cyl('metal', [0, 0.082, 0], 0.011, 0.013)
   })
   const c = conduit(
-    'steel',
+    'copper',
     [
       [px, 1.227, 0.388],
       [px, 1.251, 0.428],
@@ -172,7 +159,7 @@ group([-0.491, 1.078, -0.376], [0, 0, 0], () => {
     0.009,
   )
   box('alloy', [0, 0, -0.095], [0.151, 0.054, 0.003], 0.0014)
-  label('iron', 'START', [0, 0, -0.097], 0.018, 0.00061, [0, pi, 0], 0)
+  for (let j of [-1, 1]) bolt([j * 0.037, 0, -0.097], '-z', 0.003, 'steel')
 })
 // Small rotary alternator fan, retaining bolts, strain relief and rear connector.
 part('alternator')

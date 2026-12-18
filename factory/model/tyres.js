@@ -60,9 +60,10 @@ for (const front of [true, false])
       lathe(
         'rubber',
         [0, 0, 0],
-        [...mirror(shape), ...shape.slice().reverse(), ...inner, ...mirror(inner).reverse()].map(
-          ([a, b]) => [a, w * b],
-        ),
+        [...mirror(shape), ...shape.slice().reverse(), ...inner, ...mirror(inner).reverse()].map(([a, b]) => [
+          a,
+          w * b,
+        ]),
         'z',
         144,
       )
@@ -88,7 +89,7 @@ for (const front of [true, false])
         }
       }
       inscription(front ? '11.2-24' : '16.9-34', 0.24, 0.057)
-      inscription('R-1', pi + 0.07, 0.058)
+
       for (const a of [1.36, 4.38])
         for (let i = 0; i < 3; i++) {
           group([0, 0, 0], [0, 0, a + i * 0.066], () => {
@@ -102,7 +103,7 @@ for (const front of [true, false])
               )
           })
         }
-      const count = front ? 15 : 18
+      const count = front ? 17 : 21
       for (let j = 0; j < count; j++)
         for (const s of [-1, 1]) {
           const phase = (tau * (j + (s < 0 ? 0.5 : 0))) / count
@@ -142,7 +143,7 @@ for (const front of [true, false])
               [0.632, -0.059],
               [0.804, -0.094],
             ]) {
-              const a = phase + side * shift + span * k * (front ? 0.094 : 0.083)
+              const a = phase + side * shift + span * k * (front ? 0.091 : 0.075)
               const taper = Math.max(0, (z - 0.65) / 0.35)
               const R = (r + depth * (1 - 0.42 * taper)) * radius
               row.push([sin(a) * R, cos(a) * R, (z + depth * taper * 1.44) * s * w])
@@ -150,6 +151,26 @@ for (const front of [true, false])
             rows.push(row)
           }
           surface('tread', rows, s === 1)
+          // Recessed V-shaped shoulder marks visible in side elevation.
+          const shoulder = (t, k) => [
+            (0.87 + 0.056 * t) * radius * sin(phase + side * (0.141 - 0.017 * t + k * t)),
+            (0.87 + 0.056 * t) * radius * cos(phase + side * (0.141 - 0.017 * t + k * t)),
+            (0.987 - 0.037 * t) * s * w,
+          ]
+          tube(
+            'belt',
+            [
+              shoulder(1, -0.027),
+              shoulder(0.61, -0.025),
+              shoulder(0.08, 0),
+              shoulder(0.61, 0.025),
+              shoulder(1, 0.027),
+            ],
+            0.0045,
+            7,
+            false,
+            2,
+          )
           for (const i of [0, rows.length - 1])
             surface(
               'tread',

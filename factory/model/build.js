@@ -18,8 +18,11 @@ import './rear.js'
 import './cab.js'
 import './bonnet.js'
 const palette = {
+  vinyl: ['15191b', 0.018, 0.4],
+  console: ['888e90', 0.08, 0.47],
+  handle: ['0055b6', 0.08, 0.292],
   sidewall: ['353638', 0.01, 0.68],
-  body: ['1446ab', 0.34, 0.208],
+  body: ['0c50b2', 0.34, 0.202],
   navy: ['092453', 0.35, 0.22],
   lens: ['b4deec', 0.36, 0.103],
   mirror: ['b5c3d1', 0.96, 0.06],

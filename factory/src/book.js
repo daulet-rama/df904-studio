@@ -120,8 +120,7 @@ export async function openBook(panel, page, query = '', code = '') {
       u = (e.clientX - r.left) / r.width,
       v = (e.clientY - r.top) / r.height
     magnify(!expanded)
-    if (expanded)
-      view.scrollTo(img.width * u - view.clientWidth / 2, img.height * v - view.clientHeight / 2)
+    if (expanded) view.scrollTo(img.width * u - view.clientWidth / 2, img.height * v - view.clientHeight / 2)
   }
   function show(g, row, button) {
     current = g
@@ -147,7 +146,7 @@ export async function openBook(panel, page, query = '', code = '') {
       20: { 3: 'front' },
       24: { 9: 'masses' },
       124: { 4: 'topPin', 8: 'toplink', 18: 'rods', 35: 'links', '*': 'rods' },
-      6: { 20: 'oilLines', 21: 'oilLines', 4: 'shields', 17: 'cooler', 2: 'hose' },
+      6: { 1: 'clip', 20: 'oilLines', 21: 'oilLines', 4: 'shields', 17: 'cooler', 2: 'hose' },
     }
     const key =
       override[g.page]?.[row?.[0]] ||

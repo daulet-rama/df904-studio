@@ -1,5 +1,5 @@
 import { partLoading } from './partLoading'
-import { references } from './references'
+import { references, referenceFor } from './references'
 import { gallery } from './stills'
 import { ultra } from './ultra'
 import { powertrain } from './catalog'
@@ -121,8 +121,20 @@ const previews = [
   'loom',
   'cooler',
   'topPin',
+  'seat',
+  'steering',
+  'doors',
+  'controls',
+  'gears',
+  'clutch',
+  'tank',
+  'fan',
+  'filter',
+  'alternator',
 ]
-preview.src = previews.includes(state.detail) ? './stills/' + state.detail + '.webp' : './preview.webp'
+preview.src = previews.includes(state.detail)
+  ? './stills/' + state.detail + '.webp?v=body2'
+  : './preview.webp?v=body2'
 $('#viewport').append(preview)
 app.insertAdjacentHTML(
   'beforeend',
@@ -188,7 +200,10 @@ function updateInfo() {
     <div class="detail-label">DF904 <span>/</span> Узел ${String(idx + 1).padStart(2, '0')}</div>
     <h2>${p.name}</h2>${p.code ? `<div class="code">${p.code}</div>` : ''}
     <p>${p.info}</p>
+    <div class="detailSources">
     ${bookMap[detail] ? `<button class="page ref" data-action="book">${icon('book-open')}${detail === 'motor' ? 'Параметры' : 'Схема'} · с. ${bookMap[detail]} ${icon('arrow-up-right')}</button>` : '<div class="page">Форма условная · без артикула</div>'}
+    ${referenceFor(detail) === detail ? '<button class="page ref" data-action="refs">' + icon('columns-2') + 'Сверить с фото</button>' : ''}
+    </div>
     <div class="actions">
      ${detail === 'fan' ? '<button class="primary" data-action="fan">' + icon(state.fan ? 'pause' : 'play') + (state.fan ? 'Остановить' : 'Запустить') + '</button>' : p.split ? `<button class="primary" data-action="split">${icon(split ? 'box' : 'layers')}${split ? 'Собрать' : 'Разобрать'}</button>` : `<button data-action="overview" class="primary">${icon('box')}Весь трактор</button>`}
      ${detail === 'motor' ? button('fan', state.fan ? 'pause' : 'play', state.fan ? 'Остановить вентилятор' : 'Запустить вентилятор', 'round pill') : ''}
@@ -252,7 +267,7 @@ function updateTags() {
   if (scene && state.marks) {
     const { mode, detail, split } = state
     if (!detail && mode === 'overview') {
-      mark('open', [-0.984, 1.588, 0.354], null, true, true)
+      mark('open', [-0.644, 1.832, 0.215], null, true, true)
       mark('cab', [0.704, 2.132, 0.63], null, true)
       mark('rear', [1.216, 0.755, 0.955], null, true)
       mark('hitch', [1.914, 1.1, 0], null, false)
@@ -401,6 +416,8 @@ function select(id) {
         ramL: 'rams',
         doorL: 'doors',
         doorR: 'doors',
+        rangeShaft: 'gears',
+        reverseShaft: 'gears',
         input: 'gears',
         middle: 'gears',
         output: 'gears',
@@ -520,6 +537,7 @@ function help() {
 }
 function chooseView(id) {
   if (parts[id]) {
+    if (id === state.detail) return
     inspect(id, false, true)
   } else if (['backView', 'sideView'].includes(id)) {
     changeMode('overview')
@@ -527,7 +545,7 @@ function chooseView(id) {
   } else changeMode(id)
 }
 const commands = {
-  refs: () => references(panel, dialog, state.detail === 'motor' ? 'motor' : 'overview', chooseView, icon),
+  refs: () => references(panel, dialog, referenceFor(state.detail), chooseView, icon),
   stills: () => gallery({ dialog, icon, panel, current: state.detail || state.mode, choose: chooseView }),
   book: () => openBook(panel, bookMap[state.detail], null, parts[state.detail]?.code),
   doors: () =>
@@ -633,14 +651,7 @@ document.addEventListener('keydown', (e) => {
 })
 refresh(true)
 const direct = new URLSearchParams(location.search)
-if (direct.has('ref'))
-  references(
-    panel,
-    dialog,
-    ['motor', 'sideView', 'backView'].includes(direct.get('ref')) ? direct.get('ref') : 'overview',
-    chooseView,
-    icon,
-  )
+if (direct.has('ref')) references(panel, dialog, referenceFor(direct.get('ref')), chooseView, icon)
 else if (direct.has('book') || direct.has('code'))
   openBook(panel, Number(direct.get('book')), direct.get('code'))
 viewer(

@@ -99,7 +99,7 @@ export function finishMaterial(m, id) {
     if (name === 'motor') m.color.set(0x25282a)
     if (soft && name === 'alloy') m.color.set(0xbcbfbe)
     soft ? grain(m, 1590, 0.045, 0.047) : grain(m, 1145, 0.122, 0.137)
-  } else if (name === 'leather' || name === 'belt' || name === 'black')
+  } else if (name === 'vinyl' || name === 'leather' || name === 'belt' || name === 'black')
     soft ? grain(m, 1350, 0.055, 0.053) : grain(m, 1190, 0.118, 0.121)
   else if (['silver', 'metal', 'steel', 'iron', 'brass', 'copper'].includes(name) && id !== 'exhaust') {
     soft ? grain(m, 3160, 0.024, 0.033) : grain(m, 2350, 0.047, 0.069)

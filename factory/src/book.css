@@ -393,3 +393,22 @@ dialog.references {
     min-height: 355px;
   }
 }
+.detailSources {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+.detailSources .page.ref:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 800px) {
+  .detailSources {
+    gap: 0 13px;
+  }
+  .detailSources .page.ref {
+    margin: 2px 0 5px;
+    gap: 4px;
+  }
+}

@@ -55,13 +55,13 @@ subjects = {
     "filter": (-0.43, 0.4, "filter"),
     "air": (-0.72, 0.23, "air"),
     "exhaust": (-0.93, 0.46, "exhaust"),
-    "hood": (-0.78, 0.31, "hood"),
+    "hood": (-2.3, 0.19, "hood"),
     "front": (-0.73, 0.21, "frontLTire frontLRim frontLDisk frontLHub"),
     "rear": (-0.66, 0.23, "rearLTire rearLRim rearLDisk rearLHub"),
     "ballast": (-0.91, 0.35, " ".join(["weight" + str(j) for j in range(10)] + ["pin"])),
     "cab": (-0.95, 0.21, "cab roof steering seat"),
     "steering": (-0.72, 0.74, "steering"),
-    "seat": (-0.9, 0.28, "seat"),
+    "seat": (-0.87, 0.45, "seat"),
 }
 if True:
     import subprocess
@@ -73,7 +73,7 @@ if True:
 for key, (az, el, names) in subjects.items():
     if os.getenv("SUBJECT") and key not in os.getenv("SUBJECT").split():
         continue
-    if key not in "overview engine backView sideView hitch motor radiator cooler fan filter alternator cab front rear hood compressor pump loom gearbox topPin".split():
+    if key not in "overview engine backView sideView hitch motor radiator cooler fan filter alternator cab front rear hood compressor pump loom gearbox topPin seat steering doors controls clutch gears tank".split():
         continue
     cam.data.lens=145 if key in ("sideView","backView") else 61
     s.frame_set(60 if key == "engine" else 1)
@@ -84,7 +84,7 @@ for key, (az, el, names) in subjects.items():
         obj.hide_render = (
             (obj.name not in names.split())
             if names
-            else (obj.name.startswith("weight") or obj.name == "pin")
+            else (obj.name.startswith(("weight", "tube")) or obj.name in {"pin","clutch","input","middle","output","rangeShaft","reverseShaft","pleats","filterDisk"})
         )
         if obj.hide_render:
             continue

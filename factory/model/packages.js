@@ -45,8 +45,8 @@ const packages = {
   ],
   masses: Array.from({ length: 8 }, (_, i) => 'mass' + (i < 4 ? 'L' : 'R') + (i % 4)),
   gearbox: parts.gearbox.nodes,
-  frame: ['axle', 'drive', 'brakes'],
-  exterior: ['steps', 'exhaust'],
+  frame: ['axle', 'drive', 'brakes', 'chassis', 'controls'],
+  exterior: ['steps', 'exhaust', 'airpipe', 'tank', 'tools', 'wings', 'fenderL', 'fenderR'],
   cabin: ['cab', 'roof', 'doorL', 'doorR', 'steering', 'seat'],
 }
 const owner = new Map(Object.entries(packages).flatMap(([group, list]) => list.map((id) => [id, group])))

@@ -26,7 +26,7 @@ export function productShadows(scene, request) {
     const group = detail + (split ? 'Split' : '')
     const spec = Object.hasOwn(positions, group) ? positions[group] : null
     if (spec && !atlas) {
-      atlas = new T.TextureLoader().load(baseForImages + 'contacts.png', request)
+      atlas = new T.TextureLoader().load(baseForImages + 'contacts.png?v=body2', request)
       atlas.minFilter = T.LinearFilter
       atlas.generateMipmaps = false
       plane.material.alphaMap = atlas

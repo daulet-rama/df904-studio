@@ -35,16 +35,7 @@ sleeve(hose, 'belt', 1, 0, 116, () => 0.025, 64)
 for (const t of [0, 1]) at(hose, t, () => band('hoseRubber', 0.03205, 0.002, 0, 0.00033, 80, 0.025))
 for (const t of [0.012, 0.136, 0.844, 0.988])
   at(hose, t, () => band('graphite', 0.03255, 0.002, 0, 0.00027, 76, 0.03))
-for (const t of [0.25, 0.273, 0.737])
-  at(hose, t, () => band('rubber', 0.03246, 0.003, 0, 0.0005, 76, 0.031))
-for (let j = 0; j < 9; j++) {
-  const l = 'EPDM   13'[j]
-  if (l === ' ') continue
-  const u = 0.397 + j * 0.021
-  const v = hose.getPointAt(u),
-    d = hose.getTangentAt(u)
-  label('alloy', l, [v.x, v.y + 0.002, v.z + 0.0321], 0.0061, 0.0004, [0, 0, Math.atan2(d.y, d.x)], 0)
-}
+for (const t of [0.25, 0.273, 0.737]) at(hose, t, () => band('rubber', 0.03246, 0.003, 0, 0.0005, 76, 0.031))
 for (const [key, t] of [
   ['clip', 0.078],
   ['clipEnd', 0.928],

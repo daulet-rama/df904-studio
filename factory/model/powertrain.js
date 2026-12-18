@@ -158,7 +158,7 @@ group([-1.403, 1.611, 0.173], [0, 0, 0], () => {
 part('filter')
 group([-0.315, 0.982, 0.337], [0, 0, 0], () => {
   lathe(
-    'enamel',
+    'paint',
     [0, 0, 0],
     [
       [0, -0.142],
@@ -181,62 +181,42 @@ group([-0.315, 0.982, 0.337], [0, 0, 0], () => {
   )
   for (let i = 0; i < 15; i++)
     group([0, 0, 0], [0, (tau * i) / 15, 0], () =>
-      box('enamel', [0, -0.097, 0.077], [0.02, 0.061, 0.006], 0.003),
+      box('paint', [0, -0.097, 0.077], [0.02, 0.061, 0.006], 0.003),
     )
-  if (process.env.ULTRA) {
-    // Use annular enamel bands to leave the can open when the insert is withdrawn.
-    for (const [r, y, h] of [
-      [0.07955, 0.023, 0.007],
-      [0.07955, 0.081, 0.007],
-      [0.07965, 0.052, 0.042],
-      [0.0795, -0.048, 0.0024],
-      [0.0795, -0.042, 0.0024],
-      [0.0795, -0.036, 0.0024],
-    ]) {
-      const a = y - h / 2,
-        b = y + h / 2
-      lathe(
-        y < 0 ? 'blueDark' : 'blue',
-        [0, 0, 0],
-        [
-          [0.078, a],
-          [r, a],
-          [r, b],
-          [0.078, b],
-          [0.078, a],
-        ],
-        'y',
-        88,
-      )
-    }
-  } else {
-    for (const y of [0.023, 0.081]) cyl('blue', [0, y, 0], 0.07955, 0.007, 'y', 88)
-    cyl('blue', [0, 0.052, 0], 0.07965, 0.042, 'y', 88)
-    for (const y of [-0.048, -0.042, -0.036]) cyl('blueDark', [0, y, 0], 0.0795, 0.0024, 'y', 88)
-  }
-  // Text follows the cylindrical surface.
-  for (const [str, h, y, m] of [
-    ['OIL FILTER', 0.013, 0.052, 'white'],
-    ['DF904', 0.017, -0.006, 'blueDark'],
+  // Keep the filter shell hollow for the removable plate and cartridge.
+  for (const [y, h, mat] of [
+    [0.091, 0.006, 'alloy'],
+    [0.031, 0.038, 'graphite'],
+    [-0.044, 0.003, 'alloy'],
+    [-0.037, 0.002, 'alloy'],
   ]) {
-    for (let i = 0; i < str.length; i++)
-      if (str[i] !== ' ')
-        group([0, 0, 0], [0, ((i - (str.length - 1) * 0.5) * h * 1.006) / 0.079 - 0.45, 0], () =>
-          label(m, str[i], [0, y, 0.0799], h, 0.0011, [0, 0, 0], 0),
-        )
+    lathe(
+      mat,
+      [0, 0, 0],
+      [
+        [0.078, y - h / 2],
+        [0.0798, y - h / 2],
+        [0.0798, y + h / 2],
+        [0.078, y + h / 2],
+        [0.078, y - h / 2],
+      ],
+      'y',
+      88,
+    )
   }
-  if (process.env.ULTRA) return
+  for (let i = 0; i < 6; i++)
+    lathe(
+      'metal',
+      [0, 0, 0],
+      [
+        [0.0797, 0.018 + 0.005 * i],
+        [0.0801, 0.018 + 0.005 * i],
+        [0.0801, 0.019 + 0.005 * i],
+      ],
+      'y',
+      88,
+    )
   ring('silver', [0, 0.111, 0], 0.08, 0.0028, 'y', 80, 8)
-  cyl('alloy', [0, 0.113, 0], 0.078, 0.004, 'y', 80)
-  ring('rubber', [0, 0.117, 0], 0.067, 0.005, 'y', 66, 10)
-  cyl('black', [0, 0.116, 0], 0.023, 0.003, 'y', 58)
-  ring('silver', [0, 0.118, 0], 0.024, 0.003, 'y', 64, 9)
-  for (let i = 0; i < 8; i++) {
-    const x = 0.047 * sin((tau * i) / 8),
-      z = 0.047 * cos((tau * i) / 8)
-    ring('metal', [x, 0.116, z], 0.01, 0.0016, 'y', 28, 6)
-    cyl('black', [x, 0.116, z], 0.0094, 0.0025, 'y', 26)
-  }
 })
 part('radiator')
 for (const s of [-1, 1]) {

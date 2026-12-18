@@ -6,16 +6,23 @@ export function separate(id, name) {
   if (name.startsWith('tube')) return V(0, 0, -0.288)
   if (id === 'masses') return V(0, 0, (Number(name.at(-1)) - 1.5) * 0.122)
   if (id === 'rear' && name.startsWith('mass')) return V(0, 0, 1.15 + Number(name.at(-1)) * 0.119)
-  if (id === 'gearbox' || id === 'gears')
+  // Lay out the five rows of fig. 12-2 in order. The short reverse idler is last.
+  if (id === 'gears')
     return V(
       ...({
-        cover: [0, 0.664, 0],
-        input: [0, 0.268, 0.511],
-        middle: [0, 0.175, -0.585],
-        output: [0, 0.427, -0.979],
-        clutch: [-0.44, 0, 0],
+        input: [0.111, 0.212, -0.674],
+        rangeShaft: [0, 0.279, -0.171],
+        middle: [0, 0.048, -0.069],
+        output: [-0.029, -0.26, 0.39],
+        reverseShaft: [0.053, -0.308, 0.726],
       }[name] || [0, 0, 0]),
     )
+  if (id === 'gearbox') {
+    if (name === 'cover') return V(-0.12, 0.487, -0.318)
+    if (name === 'clutch') return V(-0.415, 0, 0.11)
+    if (name === 'transmission') return V()
+    return separate('gears', name).add(V(1.14, 0, 0))
+  }
   if (id === 'drive' && name === 'brakes') return V(0.716, 0.11, 0)
   if (id === 'drawbar' && name === 'hook') return V(0, 0.386, 0)
   if (id === 'air' && name === 'air') return V(0, 0.249, 0)
@@ -56,9 +63,7 @@ export function separate(id, name) {
     )
   if (id === 'radiator')
     return V(
-      ...({ cooler: [-0.34, 0, 0], hose: [0.132, 0.106, -0.18], cap: [0, 0.174, 0.069] }[name] || [
-        0, 0, 0,
-      ]),
+      ...({ cooler: [-0.34, 0, 0], hose: [0.132, 0.106, -0.18], cap: [0, 0.174, 0.069] }[name] || [0, 0, 0]),
     )
   return V(
     ...({
