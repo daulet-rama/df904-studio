@@ -1,4 +1,4 @@
-import { geometryLoader } from './geometryLoader.js'
+import { geometryLoader, lightingMap } from './geometryLoader.js'
 import { supports } from './supports.js'
 import { ultra, baseForImages, spreadAll } from './ultra'
 import { separate } from './separate'
@@ -33,13 +33,7 @@ function explosion(name) {
   if (/^(rear|front)/.test(name)) {
     const front = name.startsWith('front'),
       s = name.includes('L') ? 1 : -1
-    const shift = name.endsWith('Hub')
-      ? 0.57
-      : name.endsWith('Disk')
-        ? 0.33
-        : name.endsWith('Rim')
-          ? 0.14
-          : 0
+    const shift = name.endsWith('Hub') ? 0.57 : name.endsWith('Disk') ? 0.33 : name.endsWith('Rim') ? 0.14 : 0
     return V(front ? -0.34 : 0.37, 0, s * (0.937 + shift))
   }
   if (name.startsWith('weight')) return V(-1.09, 0.026, (Number(name.slice(6)) - 4.5) * 0.118)
@@ -142,7 +136,7 @@ function ground(scene, texture) {
 async function lighting(scene, renderer) {
   const pm = new T.PMREMGenerator(renderer)
   try {
-    const hdr = await new HDRLoader().loadAsync(soft ? './softboxes.hdr' : './studio.hdr')
+    const hdr = await lightingMap(new HDRLoader())
     scene.environment = pm.fromEquirectangular(hdr).texture
     scene.environmentIntensity = soft ? 0.94 : 1.12
     scene.environmentRotation.y = soft ? 0 : 2.08
@@ -190,7 +184,7 @@ export async function viewer(view, onSelect, onStop, onProgress) {
   renderer.toneMapping = soft ? T.CustomToneMapping : T.NeutralToneMapping
   renderer.toneMappingExposure = soft ? 0.79 : 0.94
 
-  const [{ scene: model }, map] = await Promise.all([
+  const [{ scene: model, stream }, map] = await Promise.all([
     geometryLoader(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), onProgress),
     new T.TextureLoader().loadAsync(baseForImages + 'ground.png'),
     lighting(scene, renderer),
@@ -204,12 +198,30 @@ export async function viewer(view, onSelect, onStop, onProgress) {
     nodes = {},
     bounds = {},
     tags = []
-  for (const obj of [...model.children]) {
-    const id = obj.name,
-      node = (nodes[id] = new T.Group())
-    node.name = id
-    node.add(obj)
-    scene.add(node)
+  // Animation, raycasting and markers keep stable group identities during upgrades.
+  const fanPivot = new T.Group(),
+    fanCenter = V(-1.206776, 1.247232, 0)
+  fanPivot.position.copy(fanCenter)
+  function mount(obj) {
+    const id = obj.name
+    let node = nodes[id]
+    if (!node) {
+      node = nodes[id] = new T.Group()
+      node.name = id
+      scene.add(node)
+      if (id === 'fan') node.add(fanPivot)
+    }
+    const parent = id === 'fan' ? fanPivot : node
+    // Compute bounds before parenting, while the part is in its model-space pose.
+    bounds[id] = new T.Box3().setFromObject(obj)
+    if (id === 'fan') obj.position.sub(fanCenter)
+    parent.traverse((o) => {
+      if (!o.isMesh) return
+      o.geometry.dispose()
+      o.material.dispose()
+    })
+    parent.clear()
+    parent.add(obj)
     node.traverse((o) => {
       if (!o.isMesh) return
       o.userData.part = id
@@ -224,16 +236,18 @@ export async function viewer(view, onSelect, onStop, onProgress) {
       }
       o.userData.alpha = o.material.opacity
     })
-    bounds[id] = new T.Box3().setFromObject(node)
+    const { pos, rot, alpha } = node.userData
+    if (pos) {
+      node.userData.alpha = undefined
+      place(node, pos, rot, alpha)
+    }
   }
-  // A separate pivot keeps the fan's rotation independent of the exploded view.
-  const fanPivot = new T.Group(),
-    fanCenter = V(-1.206776, 1.247232, 0)
-  const blades = nodes.fan.children[0]
-  fanPivot.position.copy(fanCenter)
-  blades.position.sub(fanCenter)
-  fanPivot.add(blades)
-  nodes.fan.add(fanPivot)
+  for (const obj of [...model.children]) mount(obj)
+  stream.attach((replacement) => {
+    for (const obj of [...replacement.children]) mount(obj)
+    renderer.shadowMap.needsUpdate = true
+    request()
+  })
   let running = false,
     studio = false,
     studioMix = 0
@@ -309,8 +323,7 @@ export async function viewer(view, onSelect, onStop, onProgress) {
     if (detail) {
       const p = parts[detail],
         b = new T.Box3()
-      for (const key of p.nodes)
-        b.union(bounds[key].clone().translate(split ? separate(detail, key) : zero))
+      for (const key of p.nodes) b.union(bounds[key].clone().translate(split ? separate(detail, key) : zero))
       const size = b.getSize(V())
       center = b.getCenter(V())
       a = p.angle
@@ -767,6 +780,7 @@ export async function viewer(view, onSelect, onStop, onProgress) {
   canvas.addEventListener('webglcontextrestored', request)
   return {
     transition,
+    stream,
     angle(value) {
       finish()
       goalAz = az + angleDiff(az, value)

@@ -7,13 +7,10 @@ import * as T from 'three'
 export function productShadows(scene, request) {
   const positions = hiPositions,
     cols = 9
-  const atlas = new T.TextureLoader().load(baseForImages + 'contacts.png', request)
-  atlas.minFilter = T.LinearFilter
-  atlas.generateMipmaps = false
+  let atlas
   const plane = new T.Mesh(
     new T.PlaneGeometry(1, 1),
     new T.MeshBasicMaterial({
-      alphaMap: atlas,
       transparent: true,
       depthWrite: false,
       color: 0x17181a,
@@ -28,7 +25,14 @@ export function productShadows(scene, request) {
   return (detail, split, fade, el) => {
     const group = detail + (split ? 'Split' : '')
     const spec = Object.hasOwn(positions, group) ? positions[group] : null
-    plane.visible = !!atlas.image && !!spec && fade > 0 && el > 0
+    if (spec && !atlas) {
+      atlas = new T.TextureLoader().load(baseForImages + 'contacts.png', request)
+      atlas.minFilter = T.LinearFilter
+      atlas.generateMipmaps = false
+      plane.material.alphaMap = atlas
+      plane.material.needsUpdate = true
+    }
+    plane.visible = !!atlas?.image && !!spec && fade > 0 && el > 0
     if (!plane.visible) return
     if (key !== group) {
       const [i, x, y, z, w] = spec

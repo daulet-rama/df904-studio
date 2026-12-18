@@ -1,3 +1,4 @@
+import { partLoading } from './partLoading'
 import { references } from './references'
 import { gallery } from './stills'
 import { ultra } from './ultra'
@@ -138,7 +139,12 @@ app.insertAdjacentHTML(
   <button class="pill" data-action="studio">${icon('arrow-left')}Вернуться</button>
   <button class="pill save" data-action="save">${icon('download')}Сохранить PNG</button>
  </div>
- <div id="loader" role="status"><span>Загрузка модели · 0%</span><progress value="0" max="1"></progress></div>
+ <div id="loader" role="status"><span>Загрузка трактора · 0%</span><progress value="0" max="1"></progress></div>
+ <aside id="part-load" hidden>
+  <div role="status" aria-live="polite"><strong></strong><small></small><progress value="0" max="1" aria-label="Загрузка узла"></progress></div>
+  <button class="retry" hidden>Повторить</button>
+  <button class="dismiss" aria-label="Отменить открытие узла" title="Отменить">${icon('x')}</button>
+ </aside>
  <footer>
   <button class="catalog" aria-label="Каталог узлов" data-action="catalog">${icon('layout-grid')}<span>Каталог узлов</span>${icon('chevron-up')}</button>
   <div class="dock pill" role="group" aria-label="Управление моделью">
@@ -151,6 +157,7 @@ app.insertAdjacentHTML(
  <dialog aria-labelledby="panel-title"><div class="head"></div><div class="body"></div></dialog>
 `,
 )
+const loading = partLoading($('#part-load'), () => scene?.stream)
 const control = (a) => $('[data-action="' + a + '"]')
 const dialog = $('dialog')
 const backIcon = icon('arrow-left')
@@ -306,6 +313,7 @@ function updateTags() {
   scene?.markers(tags)
 }
 function refresh(instant = false) {
+  loading.cancel()
   if (!['fan', 'motor'].includes(state.detail)) state.fan = false
   scene?.fan(state.fan)
   auto(false)
@@ -315,21 +323,30 @@ function refresh(instant = false) {
   scene?.transition(state, instant)
 }
 function changeMode(mode) {
-  state.mode = mode
-  state.detail = null
-  state.split = false
-  if (mode === 'explode' && state.amount < 0.02) state.amount = 0.88
-  refresh()
+  const apply = () => {
+    state.mode = mode
+    state.detail = null
+    state.split = false
+    if (mode === 'explode' && state.amount < 0.02) state.amount = 0.88
+    refresh()
+  }
+  if (mode === 'engine') loading.open('Под капотом', parts.motor.nodes, apply)
+  else apply()
 }
-function inspect(part, stack = false) {
-  if (!parts[part] || state.detail === part) return
-  if (stack && state.detail) history.push([state.detail, state.split])
-  else history = []
-  state.detail = part
-  state.split = false
-  refresh()
+function inspect(part, stack = false, fromList = false) {
+  if (!Object.hasOwn(parts, part)) return
+  if (state.detail === part) return loading.cancel()
+  loading.open(parts[part].name, parts[part].nodes, () => {
+    if (stack && state.detail) history.push([state.detail, state.split])
+    else history = []
+    if (fromList) state.mode = 'overview'
+    state.detail = part
+    state.split = false
+    refresh()
+  })
 }
 function back() {
+  if (loading.cancel()) return
   if (state.studio) return commands.studio()
 
   if (history.length) {
@@ -402,8 +419,7 @@ function select(id) {
 function panel(title, body, cls = '') {
   auto(false)
   dialog.className = cls
-  $('.head').innerHTML =
-    '<h2 id="panel-title">' + title + '</h2>' + button('close', 'x', 'Закрыть', 'round')
+  $('.head').innerHTML = '<h2 id="panel-title">' + title + '</h2>' + button('close', 'x', 'Закрыть', 'round')
   $('.body').innerHTML = body
   paint()
   dialog.showModal()
@@ -504,8 +520,7 @@ function help() {
 }
 function chooseView(id) {
   if (parts[id]) {
-    state.mode = 'overview'
-    inspect(id)
+    inspect(id, false, true)
   } else if (['backView', 'sideView'].includes(id)) {
     changeMode('overview')
     scene?.angle(id === 'backView' ? 1.57 : -3.14)
@@ -515,15 +530,17 @@ const commands = {
   refs: () => references(panel, dialog, state.detail === 'motor' ? 'motor' : 'overview', chooseView, icon),
   stills: () => gallery({ dialog, icon, panel, current: state.detail || state.mode, choose: chooseView }),
   book: () => openBook(panel, bookMap[state.detail], null, parts[state.detail]?.code),
-  doors: () => {
-    state.doors = !state.doors
-    refresh()
-  },
+  doors: () =>
+    loading.open('Двери кабины', parts.doors.nodes, () => {
+      state.doors = !state.doors
+      refresh()
+    }),
   weights: () => {
     state.weights = !state.weights
     refresh()
   },
   studio: () => {
+    loading.cancel()
     if (!scene) return
     auto(false)
     state.studio = !state.studio
@@ -533,21 +550,26 @@ const commands = {
     if (state.studio) $('#studio [data-action=studio]').focus({ preventScroll: true })
     else $('.dock [data-action=studio]').focus({ preventScroll: true })
   },
-  save: async () => {
-    const b = control('save')
-    if (b.disabled) return
-    b.disabled = true
-    b.textContent = 'Сохранение…'
-    try {
-      await scene.capture()
-      b.innerHTML = icon('download') + 'Сохранить PNG'
-    } catch {
-      b.textContent = 'Повторить сохранение'
-    } finally {
-      b.disabled = false
-      paint()
-    }
-  },
+  save: () =>
+    loading.open(
+      state.detail ? parts[state.detail].name : 'Трактор DF904',
+      state.detail ? parts[state.detail].nodes : null,
+      async () => {
+        const b = control('save')
+        if (b.disabled) return
+        b.disabled = true
+        b.textContent = 'Сохранение…'
+        try {
+          await scene.capture()
+          b.innerHTML = icon('download') + 'Сохранить PNG'
+        } catch {
+          b.textContent = 'Повторить сохранение'
+        } finally {
+          b.disabled = false
+          paint()
+        }
+      },
+    ),
   catalog,
   help,
   spec,
@@ -598,11 +620,8 @@ app.addEventListener('click', (e) => {
   if (failed && !['close', 'help', 'spec', 'book', 'stills', 'refs'].includes(action)) return
   if (part) {
     const fromList = dialog.open
-    if (fromList) {
-      dialog.close()
-      state.mode = 'overview'
-    }
-    inspect(part, !fromList)
+    if (fromList) dialog.close()
+    inspect(part, !fromList, fromList)
   } else if (mode) changeMode(mode)
   else commands[action]?.()
 })
@@ -629,17 +648,30 @@ viewer(
   select,
   () => auto(false),
   (v) => {
-    $('progress').value = v
-    $('#loader span').textContent =
-      v < 1 ? 'Загрузка модели · ' + Math.floor(v * 100) + '%' : 'Настройка света…'
+    $('#loader progress').value = v
+    $('#loader span').textContent = v < 1 ? 'Загрузка трактора · ' + Math.floor(v * 100) + '%' : 'Готовим 3D…'
   },
 )
   .then((v) => {
     scene = v
+    // A deep link or a click on the preview also has priority over prefetching.
+    const { detail, mode, split } = state
+    const key = detail || (mode === 'engine' ? 'motor' : null)
+    if (key) {
+      state.detail = null
+      state.mode = 'overview'
+      state.split = false
+    }
     refresh(true)
+    if (key)
+      loading.open(parts[key].name, parts[key].nodes, () => {
+        Object.assign(state, { mode, detail, split })
+        refresh(true)
+      })
     requestAnimationFrame(() => {
       preview.remove()
       $('#loader').remove()
+      setTimeout(() => v.stream.start(), 900)
     })
   })
   .catch((e) => {
