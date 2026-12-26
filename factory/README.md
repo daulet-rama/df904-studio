@@ -1,5 +1,7 @@
 # Dongfeng DF904E · интерактивный каталог
 
+> **С 26.12.2026 на сайте стоит новая модель, версия 4.** Трактор собран с нуля по фотографиям буклета и kazkioti.kz, формы сверены с каталогом 2019 года. Исходники в этой папке и описание ниже относятся к прошлой версии от 18.12.2026. Команда `npm run factory` соберёт старую модель и запишет её в `docs/factory` поверх новой.
+
 [Обзор](https://daulet-rama.github.io/df904-studio/factory/) · [Сравнение с буклетом](https://daulet-rama.github.io/df904-studio/factory/?ref=sideView) · [Навеска](https://daulet-rama.github.io/df904-studio/factory/?part=hitch&split=1) · [Мотор](https://daulet-rama.github.io/df904-studio/factory/?part=motor)
 
 ## Объём реконструкции
